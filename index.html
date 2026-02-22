@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task SOP Template Generator</title>
+  <style>
+    body{font-family:Inter,system-ui,-apple-system,sans-serif;background:#0b1020;color:#e6eaf2;margin:0}
+    .wrap{max-width:980px;margin:32px auto;padding:0 16px}
+    .card{background:#141a2f;border:1px solid #253054;border-radius:14px;padding:16px;margin-bottom:16px}
+    textarea,input,select{width:100%;background:#0f1426;color:#e6eaf2;border:1px solid #2d3b63;border-radius:10px;padding:10px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    button{background:#5b8cff;border:none;color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+    pre{white-space:pre-wrap;background:#0a0f1f;border:1px solid #253054;padding:12px;border-radius:10px;min-height:220px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Task SOP Template Generator</h1>
+  <p>Turn repetitive work into a clear SOP + automation-ready checklist in 30 seconds.</p>
+  <div class="card">
+    <label>Task name</label>
+    <input id="task" placeholder="e.g. Weekly competitor content scan" />
+    <div class="row" style="margin-top:12px">
+      <div>
+        <label>Frequency</label>
+        <select id="freq"><option>Daily</option><option>Weekly</option><option>Bi-weekly</option><option>Monthly</option></select>
+      </div>
+      <div>
+        <label>Owner role</label>
+        <input id="owner" placeholder="e.g. Growth operator" />
+      </div>
+    </div>
+    <label style="margin-top:12px;display:block">Input details (one per line)</label>
+    <textarea id="inputs" rows="6" placeholder="Data source URLs\nKeywords to track\nOutput format"></textarea>
+    <button id="gen" style="margin-top:12px">Generate SOP</button>
+    <button id="copy" style="margin-top:12px;margin-left:8px;background:#3bb273">Copy</button>
+  </div>
+  <div class="card">
+    <h3>Generated SOP</h3>
+    <pre id="out"></pre>
+  </div>
+</div>
+<script>
+const out = document.getElementById('out');
+document.getElementById('gen').onclick = () => {
+  const task = document.getElementById('task').value.trim() || 'Untitled Task';
+  const freq = document.getElementById('freq').value;
+  const owner = document.getElementById('owner').value.trim() || 'Unassigned';
+  const inputs = document.getElementById('inputs').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const bullets = inputs.length ? inputs.map((x,i)=>`${i+1}. ${x}`).join('\n') : '1. Define required inputs';
+  out.textContent = `# SOP: ${task}\n\n## 1) Purpose\nStandardize and automate \"${task}\" to reduce manual repetitive work.\n\n## 2) Cadence & Owner\n- Frequency: ${freq}\n- Owner: ${owner}\n- SLA: deliver output within 2h of trigger\n\n## 3) Required Inputs\n${bullets}\n\n## 4) Step-by-step Checklist\n- [ ] Validate inputs are complete\n- [ ] Run data collection\n- [ ] Apply template/transformation rules\n- [ ] QA: spot check 3 records\n- [ ] Publish/export final output\n- [ ] Log completion + blockers\n\n## 5) Failure Handling\n- Missing input -> request owner update\n- Parsing failure -> fallback to manual step + note root cause\n- Output mismatch -> rollback and rerun with previous config\n\n## 6) Automation Hooks\n- Trigger: cron/webhook\n- Script entrypoint: /scripts/run-task.sh\n- Artifacts: /out/${task.toLowerCase().replace(/[^a-z0-9]+/g,'-')}\n`;
+};
+document.getElementById('copy').onclick = async () => {
+  await navigator.clipboard.writeText(out.textContent || '');
+};
+</script>
+</body>
+</html>
